@@ -28,7 +28,7 @@
 /* 主题预置（防闪烁） */
 try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#0b0b0a');}}catch(e){}
 </script>
-<link rel="stylesheet" href="style.css?v=20261219c">
+<link rel="stylesheet" href="style.css?v=20261219d">
 </head>
 <body>
 <div class="wrap">
@@ -58,7 +58,7 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
       <div class="code-actions">
         <button class="btn" id="copyCode">复制</button>
         <button class="btn ghost" id="shareLocker"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> 分享</button>
-        <button class="btn danger-ghost sm" id="regenCode">换码</button>
+        <button class="btn danger-ghost" id="regenCode">换码</button>
       </div>
       <p class="code-hint" id="codeHint">发给朋友，输入即可取件。</p>
 
@@ -167,6 +167,6 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="app.js?v=20261219c"></script>
+<script src="app.js?v=20261219d"></script>
 </body>
 </html>

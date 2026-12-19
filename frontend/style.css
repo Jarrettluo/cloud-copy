@@ -176,7 +176,8 @@ button,input,textarea{font-family:inherit;color:inherit}
 /* 取件码是唯一需要「复制走」的东西 → 点击整块复制 */
 .code-display{cursor:pointer}
 
-.code-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.code-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.code-actions > .btn{height:38px}
 .code-hint{font-size:12.5px;color:var(--text-3);line-height:1.6}
 
 /* 切换取件码 */
