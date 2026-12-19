@@ -252,18 +252,13 @@
 
   function renderList() {
     const box = $('#fileList');
-    const empty = $('#emptyState');
+    const card = $('#filesCard');
     box.innerHTML = '';
     const n = state.items.length;
-    $('#fileCount').textContent = n ? String(n) : '';
-    if (!n) {
-      empty.classList.add('show');
-      empty.innerHTML = state.activeCode === state.myCode
-        ? '<span class="big">' + ICONS.inbox + '</span>还没有文件'
-        : '<span class="big">' + ICONS.searchX + '</span>没有文件';
-      return;
-    }
-    empty.classList.remove('show');
+    // 没有文件时整块卡片不显示 —— 空卡片只占版面，不提供任何信息
+    if (card) card.hidden = !n;
+    if (!n) return;
+    $('#fileCount').textContent = String(n);
     state.items.forEach((it) => {
       const vis = fileVisual(it);
       const row = document.createElement('div');

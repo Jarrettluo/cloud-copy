@@ -394,12 +394,6 @@ textarea#textInput:focus{border-color:var(--line-strong)}
   .frow:hover .icon-btn,.frow:focus-within .icon-btn{opacity:1}
 }
 
-/* 空态 */
-.empty{display:none;padding:44px 12px;text-align:center;color:var(--text-3);font-size:13px}
-.empty.show{display:block}
-.empty .big{display:block;margin-bottom:10px;color:var(--line-strong)}
-.empty .big .li{width:28px;height:28px;vertical-align:0}
-
 /* ---------- 桌面端细节 ---------- */
 @media(min-width:901px){
   /* 1240 上限：1440 屏上不再留下 360px 空白 */
