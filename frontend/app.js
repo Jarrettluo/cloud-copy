@@ -141,10 +141,10 @@
       cell.textContent = ch;
       box.appendChild(cell);
     });
-    $('#codeLabel').textContent = foreign ? '正在查看的取件码 · Viewing' : '我的取件码 · My Code';
+    $('#codeLabel').textContent = foreign ? '正在查看的取件码' : '我的取件码';
     const scope = code ? code : '······';
-    $('#dzScope').innerHTML = ICONS.arrowRight + ' 存入取件码 ' + scope;
-    $('#textScope').textContent = '取件码 ' + scope;
+    $('#dzScope').textContent = '存入 ' + scope;
+    $('#textScope').textContent = scope;
   }
 
   function renderRecent() {
@@ -209,12 +209,12 @@
     const empty = $('#emptyState');
     box.innerHTML = '';
     const n = state.items.length;
-    $('#fileCount').textContent = n ? ('共 ' + n + ' 个') : '';
+    $('#fileCount').textContent = n ? String(n) : '';
     if (!n) {
       empty.classList.add('show');
       empty.innerHTML = state.activeCode === state.myCode
-        ? '<span class="big">' + ICONS.inbox + '</span>柜子还是空的<br>把文件拖进上方区域，或写一段文字存入'
-        : '<span class="big">' + ICONS.searchX + '</span>这个取件码下还没有文件';
+        ? '<span class="big">' + ICONS.inbox + '</span>还没有文件'
+        : '<span class="big">' + ICONS.searchX + '</span>没有文件';
       return;
     }
     empty.classList.remove('show');
@@ -231,7 +231,7 @@
         '</div>' +
         '<div class="facts">' +
           '<button class="btn ghost sm act-preview">预览</button>' +
-          '<button class="btn ghost sm act-share">链接</button>' +
+          '<button class="btn ghost sm act-share">分享</button>' +
           '<button class="btn sm act-download">下载</button>' +
         '</div>';
       $('.act-preview', row).addEventListener('click', () => openPreview(it));
@@ -270,9 +270,9 @@
     $('#modalName').textContent = it.name;
     $('#modalMeta').textContent = meta.label + ' · ' + fmtSize(it.size) + ' · ' + it.time;
     const body = $('#modalBody');
-    body.innerHTML = '<div class="mloading">加载中…</div>';
+    body.innerHTML = '<div class="mloading">加载中</div>';
     $('#modalDownload').onclick = () => downloadItem(it);
-    $('#modalCopyLink').onclick = () => copyLink(fileLink(it), '文件下载链接已复制，可直接发给朋友');
+    $('#modalCopyLink').onclick = () => copyLink(fileLink(it), '链接已复制');
     $('#previewModal').hidden = false;
     $('#previewModal').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -289,7 +289,7 @@
         body.appendChild(pre);
       }).catch((e) => {
         if (currentPreview !== it) return;
-        body.innerHTML = '<div class="mnote">预览失败：' + esc(e.message) + '<br>可尝试下载后查看</div>';
+        body.innerHTML = '<div class="mnote">预览失败，请下载查看</div>';
       });
     } else if (it.kind === 'image') {
       body.innerHTML = '';
@@ -298,7 +298,7 @@
       img.alt = it.name;
       img.addEventListener('error', () => {
         if (currentPreview !== it) return;
-        body.innerHTML = '<div class="mnote">加载失败，可尝试下载后查看</div>';
+        body.innerHTML = '<div class="mnote">加载失败，请下载查看</div>';
       });
       body.appendChild(img);
     } else if (it.kind === 'pdf') {
@@ -309,13 +309,13 @@
       frame.title = it.name;
       frame.addEventListener('error', () => {
         if (currentPreview !== it) return;
-        body.innerHTML = '<div class="mnote">PDF 预览失败，可点击右下角「下载文件」查看</div>';
+        body.innerHTML = '<div class="mnote">PDF 预览失败，请下载查看</div>';
       });
       body.appendChild(frame);
       // 移动端部分浏览器不支持内嵌 PDF，提供「新窗口打开」入口
       const openBtn = document.createElement('button');
       openBtn.className = 'btn ghost sm pdf-open';
-      openBtn.innerHTML = ICONS.arrowRight + ' 新窗口打开';
+      openBtn.textContent = '新窗口打开';
       openBtn.addEventListener('click', () => window.open(fileUrl(it, 'inline'), '_blank'));
       body.appendChild(openBtn);
     } else if (it.kind === 'audio' || it.kind === 'video') {
@@ -329,11 +329,11 @@
       el.preload = 'metadata';
       el.addEventListener('error', () => {
         if (currentPreview !== it) return;
-        body.innerHTML = '<div class="mnote">加载失败，可尝试下载后查看</div>';
+        body.innerHTML = '<div class="mnote">加载失败，请下载查看</div>';
       });
       body.appendChild(el);
     } else {
-      body.innerHTML = '<div class="mnote">' + ICONS.fileQuestion + ' 这类文件暂不支持在线预览<br>点击右下角「下载文件」查看</div>';
+      body.innerHTML = '<div class="mnote">' + ICONS.fileQuestion + ' 暂不支持预览</div>';
     }
   }
 
@@ -366,27 +366,25 @@
   }
   function copyLink(link, okMsg) {
     copyText(link).then(
-      () => toast(okMsg || '链接已复制', 'ok'),
-      () => toast('复制失败，请手动复制', 'err'));
+      () => toast(okMsg || '已复制', 'ok'),
+      () => toast('复制失败', 'err'));
   }
   function shareLocker() {
     const code = state.activeCode;
     const mine = code === state.myCode;
     openShare(
-      mine ? '分享我的柜子' : '分享取件码 ' + code,
-      '取件码 ' + code + ' · ' + state.items.length + ' 个文件',
+      '分享柜子',
+      code + ' · ' + state.items.length + ' 个文件',
       lockerLink(code),
-      mine
-        ? '朋友打开此链接将直接进入你的柜子（' + code + '），可查看和下载全部文件。链接长期有效。'
-        : '朋友打开此链接将直接进入取件码 ' + code + ' 的柜子。'
+      '打开直达该柜子。'
     );
   }
   function shareFile(it) {
     openShare(
-      '分享文件下载链接',
+      '分享文件',
       it.name + ' · ' + fmtSize(it.size),
       fileLink(it),
-      '朋友打开链接即可直接下载该文件（链接长期有效）。也可在预览弹窗中点「复制下载链接」。'
+      '打开即下载。'
     );
   }
 
@@ -422,7 +420,7 @@
         try { res = JSON.parse(xhr.responseText); } catch (e2) { /* ignore */ }
         if (xhr.status === 200 && res && res.ok) {
           bar.style.width = '100%';
-          stat.innerHTML = ICONS.check + '已存入';
+          stat.textContent = '完成';
           el.classList.add('done');
           resolve(res.item);
         } else {
@@ -431,7 +429,7 @@
           reject(new Error((res && res.detail) || ('HTTP ' + xhr.status)));
         }
       };
-      xhr.onerror = () => { stat.textContent = '网络错误'; el.classList.add('err'); reject(new Error('网络错误')); };
+      xhr.onerror = () => { stat.textContent = '失败'; el.classList.add('err'); reject(new Error('网络错误')); };
       xhr.send(fd);
     });
   }
@@ -450,18 +448,18 @@
       stat.textContent = '上传中 0%';
       await directPut(init.url, file, init.ctype || '', (pct) => {
         bar.style.width = pct + '%';
-        stat.textContent = '上传中 ' + pct + '%';
+        stat.textContent = pct + '%';
       });
       const done = await api('/upload_complete', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code, key: init.key, size: file.size }),
       });
-      bar.style.width = '100%'; stat.innerHTML = ICONS.check + '已存入'; el.classList.add('done');
+      bar.style.width = '100%'; stat.textContent = '完成'; el.classList.add('done');
       return done.item;
     }
     // multipart
-    stat.textContent = '分片准备…';
+    stat.textContent = '准备中';
     const parts = [];
     const total = init.count;
     let finishedBytes = 0;
@@ -474,19 +472,19 @@
         lastPct = pct;
         const overall = Math.min(100, Math.round(((finishedBytes + (end - start) * pct / 100) / file.size) * 100));
         bar.style.width = overall + '%';
-        stat.textContent = '上传中 ' + overall + '%（分片 ' + (i + 1) + '/' + total + '）';
+        stat.textContent = overall + '% · ' + (i + 1) + '/' + total;
       });
       if (!etag) throw new Error('分片 ' + (i + 1) + ' 上传失败');
       parts.push({ partNum: i + 1, etag });
       finishedBytes += (end - start);
     }
-    stat.textContent = '合并中…';
+    stat.textContent = '合并中';
     const done = await api('/upload_complete', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code, key: init.key, size: file.size, uploadId: init.uploadId, parts }),
     });
-    bar.style.width = '100%'; stat.innerHTML = ICONS.check + '已存入'; el.classList.add('done');
+    bar.style.width = '100%'; stat.textContent = '完成'; el.classList.add('done');
     return done.item;
   }
 
@@ -519,14 +517,14 @@
   async function handleFiles(fileList) {
     const files = [...fileList];
     if (!files.length || state.busy) return;
-    if (!state.activeCode) { toast('取件码还没准备好，稍等一下', 'err'); return; }
+    if (!state.activeCode) { toast('取件码准备中', 'err'); return; }
     state.busy = true;
     let ok = 0, fail = 0, tooBig = 0;
     const SINGLE_LIMIT = 64 * 1024 * 1024; // 与后端 SINGLE_PUT_LIMIT_MB 对齐
     for (const f of files) {
       const el = trayAdd(f);
       if (f.size > state.limits.maxFileMb * 1024 * 1024) {
-        $('.tstat', el).textContent = '超过上限';
+        $('.tstat', el).textContent = '超大';
         el.classList.add('err');
         tooBig++; fail++;
         continue;
@@ -540,8 +538,8 @@
           } catch (e) {
             // 直传失败（例如个别浏览器 CORS 限制）→ 回退服务器中转（仅限能承受的大小内）
             if (f.size <= 200 * 1024 * 1024) {
-              toast('「' + f.name.slice(0, 20) + '」直传失败，改用服务器中转…');
-              $('.tstat', el).textContent = '重试中…';
+              
+              $('.tstat', el).textContent = '重试';
               await uploadViaServer(f, el);
             } else {
               throw e;
@@ -553,12 +551,12 @@
         $('.tstat', el).textContent = '失败';
         el.classList.add('err');
         fail++;
-        toast('「' + f.name.slice(0, 20) + '」上传失败：' + e.message, 'err');
+        toast('「' + f.name.slice(0, 16) + '」失败', 'err');
       }
     }
     state.busy = false;
-    if (ok) toast('成功存入 ' + ok + ' 个文件', 'ok');
-    if (tooBig) toast(tooBig + ' 个文件超过 ' + state.limits.maxFileMb + 'MB，未上传', 'err');
+    if (ok) toast('已存入 ' + ok + ' 个', 'ok');
+    if (tooBig) toast(tooBig + ' 个超出大小上限', 'err');
     loadList();
     setTimeout(() => { const tray = $('#uploadTray'); if (tray && !tray.querySelector('.tray-item:not(.done):not(.err)')) tray.innerHTML = ''; }, 4200);
   }
@@ -567,10 +565,10 @@
   async function saveText() {
     const ta = $('#textInput');
     const content = ta.value;
-    if (!content.trim()) { toast('先写点内容再存～', 'err'); return; }
+    if (!content.trim()) { return; }
     const bytes = new TextEncoder().encode(content).length;
     if (bytes > state.limits.maxTextKb * 1024) {
-      toast('文字超过 ' + state.limits.maxTextKb + 'KB 上限', 'err');
+      toast('超过 ' + state.limits.maxTextKb + 'KB', 'err');
       return;
     }
     const btn = $('#saveText');
@@ -581,13 +579,13 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: state.activeCode, filename: $('#textName').value.trim(), content }),
       });
-      toast('文字已存入 ' + state.activeCode, 'ok');
+      toast('已存入', 'ok');
       ta.value = '';
       $('#textName').value = '';
       updateCount();
       loadList();
     } catch (e) {
-      toast(e.message || '保存失败', 'err');
+      toast('保存失败', 'err');
     } finally {
       updateCount();
     }
@@ -609,7 +607,7 @@
         code = data.code;
         lsSet(LS_CODE, code);
       } catch (e) {
-        toast('取件码获取失败：' + (e.message || '网络问题'), 'err');
+        toast('取件码获取失败', 'err');
         renderCode('', false);
         return;
       }
@@ -622,7 +620,7 @@
     if (CODE_RE.test(urlCode)) {
       setActive(urlCode, { noScroll: true });
       if (urlCode !== code) {
-        setTimeout(() => toast('已打开分享的柜子：' + urlCode, 'ok'), 400);
+        
       }
     } else {
       setActive(code, { noScroll: true });
@@ -631,23 +629,23 @@
   }
 
   function regenCode() {
-    if (!confirm('生成一个新取件码？\n\n新存入的文件会放在新码下；旧码下的文件依然有效，可随时切回。')) return;
+    if (!confirm('生成新取件码？\n旧码及其中文件仍有效。')) return;
     if (state.myCode) pushRecent(state.myCode);
     api('/new_code').then((data) => {
       state.myCode = data.code;
       lsSet(LS_CODE, data.code);
       setActive(data.code, { silent: true });
       loadList();
-      toast('已换新码：' + data.code, 'ok');
-    }).catch((e) => toast('换码失败：' + (e.message || ''), 'err'));
+      toast('新码 ' + data.code, 'ok');
+    }).catch(() => toast('换码失败', 'err'));
   }
 
   /* ---------- 切换取件码 ---------- */
   function switchTo(input) {
     const code = (input.value || '').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6);
     input.value = code;
-    if (!CODE_RE.test(code)) { toast('取件码是 6 位大写字母', 'err'); return; }
-    if (code === state.activeCode) { toast('已经在看这个码啦'); return; }
+    if (!CODE_RE.test(code)) { toast('6 位大写字母', 'err'); return; }
+    if (code === state.activeCode) return;
     setActive(code);
   }
 
@@ -661,8 +659,8 @@
     $('#copyCode').addEventListener('click', () => {
       if (!state.activeCode) return;
       copyText(state.activeCode).then(
-        () => toast('取件码已复制：' + state.activeCode, 'ok'),
-        () => toast('复制失败，请手动输入', 'err'));
+        () => toast('已复制 ' + state.activeCode, 'ok'),
+        () => toast('复制失败', 'err'));
     });
     $('#shareLocker').addEventListener('click', shareLocker);
     $('#shareAll').addEventListener('click', shareLocker);
@@ -734,11 +732,11 @@
       const mb = state.limits.maxFileMb;
       $('#maxMb').textContent = mb >= 1024 ? (Math.round(mb / 1024 * 10) / 10) + 'GB' : mb + 'MB';
       // 存储后端名由后端上报（OBS / MinIO 私有部署），避免前端写死
-      let label = h.storage_label || '对象存储';
-      if (!h.storage_label && h.storage === 's3') label = 'MinIO / S3';
-      $('#cloudStatus').innerHTML = '<span class="dot"></span> 云端已连接 · ' + esc(label);
+      let label = h.storage_label || '已连接';
+      if (!h.storage_label) label = '已连接';
+      $('#cloudStatus').innerHTML = '<span class="dot"></span> ' + esc(label);
     } catch (e) {
-      $('#cloudStatus').innerHTML = '<span class="dot off"></span> 云端离线';
+      $('#cloudStatus').innerHTML = '<span class="dot off"></span> 离线';
     }
     ensureMyCode();
   }

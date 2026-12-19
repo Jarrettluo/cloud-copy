@@ -1,5 +1,32 @@
 /* ===== 云复制 CloudCopy · style.css ===== */
 /* 双主题：默认浅色，data-theme="dark" 切深色 */
+
+/* ══ 字号锁定（2026-12-19）════════════════════════════════
+   微信 / 系统「字体大小」会放大网页文字。三层拦截：
+     1) html/body 强制 text-size-adjust:none !important
+     2) 全站字号只用 px，禁止 rem/em/vw
+     3) index.html 内联脚本 + MutationObserver 用行内 !important 兜底
+   改字号时不要引入 rem。
+   ═══════════════════════════════════════════════════════ */
+html{
+  -webkit-text-size-adjust:none !important;
+  -moz-text-size-adjust:none !important;
+  -ms-text-size-adjust:none !important;
+  text-size-adjust:none !important;
+  font-size:16px !important;
+}
+body{
+  -webkit-text-size-adjust:none !important;
+  -moz-text-size-adjust:none !important;
+  -ms-text-size-adjust:none !important;
+  text-size-adjust:none !important;
+  font-size:14px !important;
+}
+*:not(html):not(body){
+  -webkit-text-size-adjust:none !important;
+  -moz-text-size-adjust:none !important;
+  text-size-adjust:none !important;
+}
 @font-face{font-family:'Archivo';src:url('fonts/archivo-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Archivo';src:url('fonts/archivo-500.woff2') format('woff2');font-weight:500;font-display:swap}
 @font-face{font-family:'Archivo';src:url('fonts/archivo-600.woff2') format('woff2');font-weight:600;font-display:swap}
@@ -84,7 +111,6 @@ button,input,textarea{font-family:inherit;color:inherit}
 .brand{display:flex;align-items:center;gap:11px;min-width:0}
 .brand svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 0 10px var(--mint-dim))}
 .brand-name{font-weight:800;font-size:20px;letter-spacing:.06em}
-.brand-sub{font-family:var(--mono);font-size:10.5px;color:var(--faint);letter-spacing:.14em;text-transform:uppercase;margin-top:2px}
 .top-actions{display:flex;align-items:center;gap:8px;flex:none}
 .top-link{font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 12px;border-radius:9px;transition:.2s;background:transparent}
 .top-link:hover{color:var(--mint);border-color:var(--mint-border,rgba(12,158,119,.4))}
@@ -123,7 +149,7 @@ button,input,textarea{font-family:inherit;color:inherit}
 .cell.loading{color:var(--faint);border-color:var(--line)}
 .code-display.foreign .cell{color:var(--fcell-ink);border-color:var(--fcell-border);box-shadow:inset 0 -14px 24px -18px var(--fcell-glow),0 6px 18px -12px var(--cell-drop)}
 .code-actions{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:10px}
-.code-hint{font-size:12.5px;color:var(--faint);line-height:1.7}
+.code-hint{font-size:12.5px;color:var(--faint);line-height:1.6}
 
 /* 按钮 */
 .btn{
@@ -170,7 +196,7 @@ button,input,textarea{font-family:inherit;color:inherit}
 .dropzone .dz-icon{width:46px;height:46px;margin:0 auto 12px;color:var(--mint);opacity:.9}
 .dropzone .dz-icon svg{width:100%;height:100%}
 .dz-title{font-weight:600;font-size:16.5px;letter-spacing:.02em}
-.dz-sub{font-size:12.5px;color:var(--faint);margin-top:7px;line-height:1.7}
+.dz-sub{font-size:12.5px;color:var(--faint);margin-top:6px;line-height:1.6}
 .dz-sub .u{border-bottom:1px dashed var(--faint)}
 .dz-scope{font-family:var(--mono);font-size:10.5px;color:var(--mint);letter-spacing:.1em;margin-top:12px;opacity:.9}
 .dz-scope .li{width:11px;height:11px;vertical-align:-1px;margin-right:2px}
@@ -192,8 +218,7 @@ body.dragging .dropzone{border-color:var(--mint);background:var(--mint-dim);tran
 .tray-item.done .tstat{color:var(--mint)}
 
 .text-compose{margin-top:18px}
-.compose-head{font-size:13.5px;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.compose-head b{color:var(--ink);font-weight:600}
+.compose-head{font-size:13px;color:var(--ink);font-weight:600;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .compose-head .scope{font-family:var(--mono);font-size:11px;color:var(--faint)}
 .name-input{
   width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:10px 10px 0 0;border-bottom:none;
@@ -324,7 +349,6 @@ textarea#textInput:focus{border-color:var(--mint)}
   .facts{grid-column:2;justify-self:start;margin-top:2px}
   .dropzone{padding:26px 14px}
   .dz-title{font-size:15.5px}
-  .brand-sub{display:none}
   .modal{padding:10px}
   .top-link{padding:7px 10px}
 }
