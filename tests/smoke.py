@@ -55,7 +55,7 @@ check("preview text inline", r.status_code == 200 and "第二行 缩进" in r.te
 # 6. 下载（302 → OBS 签名 URL）
 r = S.get(f"{BASE}/file/{CODE}/{tid}?disposition=attachment", allow_redirects=False)
 loc = r.headers.get("location", "")
-check("download 302→OBS", r.status_code == 302 and "obs" in loc, loc[:60])
+check("download 302→存储签名URL", r.status_code == 302 and "7010" in loc, loc[:70])
 r2 = S.get(loc) if loc else None
 check("download 内容一致", bool(r2) and r2.status_code == 200 and "第二行 缩进".encode("utf-8") in r2.content,
       (r2.headers.get("content-disposition", "") if r2 else "")[:90])
@@ -92,20 +92,27 @@ big = "字" * ((513 * 1024) // 3)
 r = S.post(BASE + "/upload_text", json={"code": CODE, "content": big})
 check("超限文字→413", r.status_code == 413)
 
-# 10. 清理本测试的 OBS 对象
+# 10. 清理本测试的对象（MinIO/S3）
 try:
     import os
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     from dotenv import load_dotenv
     load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".env"))
-    from obs import ObsClient
-    c = ObsClient(access_key_id=os.environ["OBS_AK"], secret_access_key=os.environ["OBS_SK"],
-                  server=os.environ["OBS_ENDPOINT"])
-    pref = f"{os.environ.get('OBS_PREFIX', 'cloud-copy')}/{CODE}/"
-    rr = c.listObjects(os.environ["OBS_BUCKET"], prefix=pref, max_keys=200)
+    import boto3
+    from botocore.client import Config
+    c = boto3.client(
+        "s3",
+        endpoint_url=os.environ.get("S3_ENDPOINT", "http://127.0.0.1:9000"),
+        aws_access_key_id=os.environ["S3_ACCESS_KEY"],
+        aws_secret_access_key=os.environ["S3_SECRET_KEY"],
+        region_name=os.environ.get("S3_REGION", "us-east-1"),
+        config=Config(signature_version="s3v4", s3={"addressing_style": "path"}),
+    )
+    pref = f"{os.environ.get('STORAGE_PREFIX', 'cloud-copy')}/{CODE}/"
+    rr = c.list_objects_v2(Bucket=os.environ["S3_BUCKET"], Prefix=pref, MaxKeys=200)
     n = 0
-    for o in (rr.body.contents or []):
-        c.deleteObject(os.environ["OBS_BUCKET"], o.key)
+    for o in rr.get("Contents", []):
+        c.delete_object(Bucket=os.environ["S3_BUCKET"], Key=o["Key"])
         n += 1
     print(f"  · 已清理测试对象 {n} 个")
 except Exception as e:

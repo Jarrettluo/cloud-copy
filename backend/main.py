@@ -43,7 +43,7 @@ MULTIPART_PART_MB = int(os.environ.get("MULTIPART_PART_MB", "32"))
 UPLOAD_URL_EXPIRES = int(os.environ.get("UPLOAD_URL_EXPIRES", "21600"))
 CODE_CHARSET = os.environ.get("CODE_CHARSET", "ABCDEFGHJKLMNPQRSTUVWXYZ23456789")
 CODE_LEN = int(os.environ.get("CODE_LEN", "6"))
-OBS_PREFIX = os.environ.get("OBS_PREFIX", "cloud-copy").strip("/")
+STORAGE_PREFIX = (os.environ.get("STORAGE_PREFIX") or "cloud-copy").strip("/")
 
 import logging
 
@@ -110,7 +110,7 @@ def sanitize_name(name: str) -> str:
 def build_key(code: str, name: str) -> str:
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     rid = secrets.token_hex(2)
-    return f"{OBS_PREFIX}/{code}/{stamp}-{rid}__{name}"
+    return f"{STORAGE_PREFIX}/{code}/{stamp}-{rid}__{name}"
 
 
 def fid_encode(key: str) -> str:
@@ -225,7 +225,7 @@ def new_code(request: Request) -> dict:
     for _ in range(30):
         code = "".join(secrets.choice(CODE_CHARSET) for _ in range(CODE_LEN))
         try:
-            items, _, _ = store_call(store.list, f"{OBS_PREFIX}/{code}/", max_keys=1)
+            items, _, _ = store_call(store.list, f"{STORAGE_PREFIX}/{code}/", max_keys=1)
         except HTTPException:
             log.warning("new_code check failed")
             return {"ok": True, "code": code}
@@ -334,7 +334,9 @@ def upload_init(request: Request, body: UploadInit) -> dict:
         url = store_call(store.sign_put, key, ctype, UPLOAD_URL_EXPIRES)
         return {"ok": True, "mode": "single", "key": key, "url": url, "ctype": ctype}
 
-    part_size = MULTIPART_PART_MB * 1024 * 1024
+    # S3/MinIO 硬性要求：除最后一片外，每片 ≥5MB（OBS 无此限制，切换后必须兜底）。
+    # 配置写小了会导致 complete 时报 EntityTooSmall，这里静默抬到下限。
+    part_size = max(MULTIPART_PART_MB, 5) * 1024 * 1024
     count = (size + part_size - 1) // part_size
     upload_id = store_call(store.init_multipart, key, ctype)
     parts: List[str] = []
@@ -359,7 +361,7 @@ class UploadComplete(BaseModel):
 
 
 def _owned_key_or_404(code: str, key: str) -> str:
-    prefix = f"{OBS_PREFIX}/{code}/"
+    prefix = f"{STORAGE_PREFIX}/{code}/"
     sub = key[len(prefix):] if key.startswith(prefix) else ""
     if not sub or "/" in sub or sub.startswith("."):
         raise HTTPException(404, "文件不存在")
@@ -403,7 +405,7 @@ def list_code(request: Request, code: str, limit: int = 500) -> dict:
     if not rl.allow(f"l:{client_ip(request)}", 720):
         raise HTTPException(429, "太频繁了，稍后再试")
     code = _code_or_400(code)
-    prefix = f"{OBS_PREFIX}/{code}/"
+    prefix = f"{STORAGE_PREFIX}/{code}/"
     items: List[ObjectInfo] = []
     marker = None
     for _ in range(10):
@@ -427,7 +429,7 @@ def share_page_hint(request: Request, code: str, fid: str) -> dict:
     """预留：分享信息查询（文件是否存在 + 名称）。"""
     code = _code_or_400(code)
     key = fid_decode(fid)
-    prefix = f"{OBS_PREFIX}/{code}/"
+    prefix = f"{STORAGE_PREFIX}/{code}/"
     if not key.startswith(prefix) or key == prefix:
         raise HTTPException(404, "文件不存在")
     name = key[len(prefix):].split("__", 1)[-1]
@@ -440,7 +442,7 @@ def get_file(request: Request, code: str, fid: str, disposition: str = "attachme
         raise HTTPException(429, "太频繁了，稍后再试")
     code = _code_or_400(code)
     key = fid_decode(fid)
-    prefix = f"{OBS_PREFIX}/{code}/"
+    prefix = f"{STORAGE_PREFIX}/{code}/"
     if not key.startswith(prefix) or key == prefix:
         raise HTTPException(404, "文件不存在")
     return _serve_object(key, disposition)
@@ -452,7 +454,7 @@ def download_by_fid(request: Request, fid: str, disposition: str = "attachment")
     if not rl.allow(f"d:{client_ip(request)}", 2400):
         raise HTTPException(429, "太频繁了，稍后再试")
     key = fid_decode(fid)
-    prefix = f"{OBS_PREFIX}/"
+    prefix = f"{STORAGE_PREFIX}/"
     if not key.startswith(prefix) or key == prefix:
         raise HTTPException(404, "文件不存在")
     rest = key[len(prefix):]

@@ -1,9 +1,6 @@
 # 云复制 CloudCopy · 取件码文件柜
 
-拖拽文件 / 写一段文字 → 存入对象存储（华为云 OBS 或 MinIO 私有部署）→ 用六位取件码随时取回、预览、下载、分享。
-
-![浅色主题](screenshots/light.png)
-![深色主题](screenshots/dark.png)
+拖拽文件 / 写一段文字 → 存入对象存储（本机 MinIO）→ 用六位取件码随时取回、预览、下载、分享。
 
 ## 特性（v2.3，2026-10-24）
 
@@ -14,27 +11,27 @@
 - 六位大写取件码（A-Z 随机、查重）；可输码查看他人柜子
 - 列表：名称/类型/大小/时间 + 预览 + 链接 + 下载
 - **在线预览**：文本（服务端转码）、图片、音频、**视频（MP4 等，带播放器）**、**PDF（内嵌查看器 + 新窗口打开）**
-- **存储后端可换**：华为云 OBS（默认）或 **MinIO / S3 兼容私有部署**（见「私有部署」节）
+- **存储后端**：**本机 MinIO**（S3 兼容）。2026-12-19 起已从华为云 OBS 切换，OBS 后端与凭据全部移除
 
 ## 架构
 
 ```
-浏览器 ── http://<你的服务器>/cloud-copy/
+浏览器 ── http://<主机>/cloud-copy/
    │           ├── 静态前端  /var/www/cloud-copy  (nginx :80)
    │           └── /cloud-copy/api/* → nginx 反代 → 127.0.0.1:7012 (FastAPI)
    │                                      │
-   │                                      └── 对象存储（华为云 OBS 或 MinIO/S3）
+   │                                      └── 对象存储（本机 MinIO）
    │           大文件：浏览器 ──签名URL──→ 对象存储直传
    │
-   华为云 OBS 模式:  obs://<your-bucket>/cloud-copy/<CODE>/
-   MinIO 模式:       s3://<your-bucket>/cloud-copy/<CODE>/
+   MinIO:            s3://cloud-copy/cloud-copy/<CODE>/
+   MinIO 模式:       s3://<你的桶>/cloud-copy/<CODE>/
 ```
 
 存储后端通过环境变量切换（`backend/storage.py` 统一封装）：
 
 | 后端 | `STORAGE_BACKEND` | 必填配置 |
 |---|---|---|
-| 华为云 OBS（默认） | `obs` | `OBS_ENDPOINT` / `OBS_AK` / `OBS_SK` / `OBS_BUCKET` |
+| 本机 MinIO | `s3` | `S3_ENDPOINT` / `S3_ACCESS_KEY` / `S3_SECRET_KEY` / `S3_BUCKET` / `S3_PUBLIC_ENDPOINT` |
 | MinIO / S3 兼容 | `s3` | `S3_ENDPOINT` / `S3_ACCESS_KEY` / `S3_SECRET_KEY` / `S3_BUCKET` |
 
 ## 取件码与对象键
@@ -47,7 +44,7 @@
 
 | 方法 | 路径 | 说明 |
 |---|---|---|
-| GET  | `/api/health` | 健康检查 + 限制信息 + 存储后端 |
+| GET  | `/api/health` | 健康检查 + 限制信息 |
 | GET  | `/api/new_code` | 生成新的六位取件码（查重） |
 | POST | `/api/upload_file` | multipart 中转上传（`code` + `file`，≤64MB 推荐） |
 | POST | `/api/upload_text` | JSON `{code, filename?, content}`（≤512KB，格式原样） |
@@ -62,9 +59,9 @@
 
 - 服务：`systemctl {status,restart} cloud-copy`（127.0.0.1:7012，开机自启）
 - 前端部署：`bash deploy/deploy.sh`（同步前端 + 重启 + 冒烟）
-- CORS（浏览器直传依赖）：`python3 deploy/setup_cors.py`（OBS 桶：PUT/GET/HEAD + ETag）
-- nginx：在你的站点配置追加 `deploy/nginx-cloud-copy.conf` 里的 location 块（可按需调整路径）
-- 配置：`cp .env.example .env` 填入存储凭据（权限 600）
+- CORS（浏览器直传依赖）：`python3 deploy/setup_cors.py`（已配置：PUT/GET/HEAD + ETag）
+- nginx：`/etc/nginx/sites-available/<站点>` 内「云复制」块（参考 `deploy/nginx-cloud-copy.conf`）
+- 配置：`.env`（凭据/限制；权限 600；模板见 `.env.example`）
 - 日志：`journalctl -u cloud-copy -f`
 
 ### 🏠 私有部署（MinIO）
@@ -79,7 +76,7 @@ docker compose --env-file .env.minio up -d
 
 - 一键拉起 **MinIO + cloud-copy 后端**（自动建桶、自动配 CORS）
 - 详见 [`deploy/minio/README.md`](deploy/minio/README.md)（含架构、配置、持久化、常用命令）
-- 验收自测：`python3 tests/smoke-s3.py`（环境变量可指向你的实例）
+- nginx 入口仍按上方「部署/运维」配置，静态前端指向 `frontend/`
 
 ## 限制与安全
 
