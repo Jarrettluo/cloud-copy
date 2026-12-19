@@ -28,7 +28,7 @@
 /* 主题预置（防闪烁） */
 try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#0a0e14');}}catch(e){}
 </script>
-<link rel="stylesheet" href="style.css?v=20261219a">
+<link rel="stylesheet" href="style.css?v=20261219b">
 </head>
 <body>
 <div class="wrap">
@@ -110,21 +110,17 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
       <h2>文件</h2>
       <span class="count" id="fileCount"></span>
       <span class="spacer"></span>
-      <button class="btn ghost sm" id="shareAll">分享</button>
-      <button class="btn ghost sm" id="refreshBtn">刷新</button>
+      <button class="icon-btn" id="shareAll" title="分享柜子" aria-label="分享柜子"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/></svg></button>
+      <button class="icon-btn" id="refreshBtn" title="刷新" aria-label="刷新"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
     </div>
     <div class="foreign" id="foreignBanner" hidden>
-      <span>正在查看 <b class="mark" id="foreignCode"></b> · 新文件存入该码</span>
+      <span class="mark" id="foreignCode"></span>
       <button class="btn amber sm" id="backHome">回到我的</button>
     </div>
     <div class="filelist" id="fileList"></div>
     <div class="empty" id="emptyState"></div>
   </section>
 
-  <footer class="footer">
-    <span>换设备请输入取件码</span>
-    <span id="cloudStatus"><span class="dot"></span> 连接中</span>
-  </footer>
 </div>
 
 <!-- 预览 -->
@@ -171,6 +167,6 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="app.js?v=20261219a"></script>
+<script src="app.js?v=20261219b"></script>
 </body>
 </html>

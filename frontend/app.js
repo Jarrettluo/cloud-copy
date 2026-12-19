@@ -29,6 +29,16 @@
     fileQuestion: LI('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M12 17h.01"/><path d="M9.1 9a3 3 0 0 1 5.82 1c0 2-3 3-3 3"/>'),
     inbox: LI('<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'),
     searchX: LI('<path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+    eye: LI('<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>'),
+    share: LI('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98"/><path d="m15.41 6.51-6.82 3.98"/>'),
+    download: LI('<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>'),
+    refresh: LI('<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>'),
+    filePdf: LI('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 12h8"/><path d="M8 16h6"/>'),
+    fileDoc: LI('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 12h8"/><path d="M8 16h8"/><path d="M8 20h4"/>'),
+    fileSheet: LI('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 12h8"/><path d="M12 12v8"/><path d="M8 16h8"/>'),
+    fileSlide: LI('<path d="M21 3H3"/><path d="M21 3v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3"/><path d="m7 21 5-5 5 5"/>'),
+    fileArchive: LI('<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>'),
+    fileCode: LI('<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m9.5 13.5-1.5 1.5 1.5 1.5"/><path d="m14.5 13.5 1.5 1.5-1.5 1.5"/>'),
   };
 
   const state = {
@@ -52,6 +62,15 @@
     let i = -1;
     do { n /= 1024; i++; } while (n >= 1024 && i < u.length - 1);
     return (Math.round(n * 10) / 10) + ' ' + u[i];
+  }
+
+  /* 列表里的时间尽量短：当年省年份、去掉秒 */
+  function fmtTime(t) {
+    const m = String(t || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
+    if (!m) return String(t || '');
+    const [, y, mo, d, hh, mm] = m;
+    const now = String(new Date().getFullYear());
+    return (y === now ? '' : y + '-') + mo + '-' + d + ' ' + hh + ':' + mm;
   }
 
   function lsGet(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
@@ -200,9 +219,38 @@
     image: { icon: ICONS.fileImage, label: 'IMG' },
     audio: { icon: ICONS.fileAudio, label: 'AUD' },
     video: { icon: ICONS.fileVideo, label: 'VID' },
-    pdf: { icon: ICONS.bookText, label: 'PDF' },
+    pdf: { icon: ICONS.filePdf, label: 'PDF' },
     other: { icon: ICONS.file, label: 'FILE' },
   };
+
+  /* 按扩展名选图标族：常见的办公/归档/媒体格式各有专属图标与配色 */
+  const EXT_FAMILIES = [
+    ['pdf', ['pdf'], 'filePdf'],
+    ['doc', ['doc', 'docx', 'rtf', 'odt', 'pages', 'wps', 'tex'], 'fileDoc'],
+    ['sheet', ['xls', 'xlsx', 'xlsm', 'csv', 'tsv', 'ods', 'numbers', 'et'], 'fileSheet'],
+    ['slide', ['ppt', 'pptx', 'odp', 'key', 'dps'], 'fileSlide'],
+    ['archive', ['zip', 'rar', '7z', 'tar', 'gz', 'tgz', 'bz2', 'xz', 'zst'], 'fileArchive'],
+    ['image', ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'ico', 'avif', 'heic', 'heif', 'svg', 'tif', 'tiff'], 'fileImage'],
+    ['audio', ['mp3', 'wav', 'ogg', 'm4a', 'aac', 'flac', 'opus', 'weba', 'wma', 'aiff'], 'fileAudio'],
+    ['video', ['mp4', 'mov', 'webm', 'mkv', 'avi', 'm4v', '3gp', 'wmv', 'flv', 'm2ts'], 'fileVideo'],
+    ['code', ['json', 'xml', 'yml', 'yaml', 'js', 'ts', 'jsx', 'tsx', 'py', 'go', 'rs', 'java', 'c', 'cpp', 'h', 'css', 'scss', 'sh', 'sql', 'html', 'htm', 'vue', 'svelte', 'toml', 'ini', 'conf'], 'fileCode'],
+    ['text', ['txt', 'md', 'markdown', 'log', 'srt', 'vtt', 'diff', 'patch'], 'fileText'],
+  ];
+
+  function extOf(name) {
+    const base = String(name || '').split('/').pop();
+    const i = base.lastIndexOf('.');
+    return i > 0 ? base.slice(i + 1).toLowerCase() : '';
+  }
+
+  function fileVisual(it) {
+    const ext = extOf(it.name);
+    for (const [tone, exts, icon] of EXT_FAMILIES) {
+      if (exts.includes(ext)) return { tone, icon: ICONS[icon], tag: ext ? ext.toUpperCase().slice(0, 4) : tone };
+    }
+    const meta = KIND_META[it.kind] || KIND_META.other;
+    return { tone: it.kind || 'other', icon: meta.icon, tag: ext ? ext.toUpperCase().slice(0, 4) : meta.label };
+  }
 
   function renderList() {
     const box = $('#fileList');
@@ -219,20 +267,19 @@
     }
     empty.classList.remove('show');
     state.items.forEach((it) => {
-      const meta = KIND_META[it.kind] || KIND_META.other;
+      const vis = fileVisual(it);
       const row = document.createElement('div');
       row.className = 'frow';
       row.innerHTML =
-        '<div class="ficon">' + meta.icon + '</div>' +
+        '<div class="ficon t-' + vis.tone + '">' + vis.icon + '</div>' +
         '<div class="fmain">' +
-          '<div class="fname"><span class="nm" title="' + esc(it.name) + '">' + esc(it.name) + '</span>' +
-          '<span class="tag">' + meta.label + '</span></div>' +
-          '<div class="fmeta"><span class="t">' + esc(it.time) + '</span><span>·</span><span>' + fmtSize(it.size) + '</span></div>' +
+          '<div class="fname"><span class="nm" title="' + esc(it.name) + '">' + esc(it.name) + '</span></div>' +
+          '<div class="fmeta"><span>' + fmtSize(it.size) + '</span><span>·</span><span>' + esc(fmtTime(it.time)) + '</span></div>' +
         '</div>' +
         '<div class="facts">' +
-          '<button class="btn ghost sm act-preview">预览</button>' +
-          '<button class="btn ghost sm act-share">分享</button>' +
-          '<button class="btn sm act-download">下载</button>' +
+          '<button class="icon-btn act-preview" title="预览" aria-label="预览">' + ICONS.eye + '</button>' +
+          '<button class="icon-btn act-share" title="分享" aria-label="分享">' + ICONS.share + '</button>' +
+          '<button class="icon-btn is-primary act-download" title="下载" aria-label="下载">' + ICONS.download + '</button>' +
         '</div>';
       $('.act-preview', row).addEventListener('click', () => openPreview(it));
       $('.act-share', row).addEventListener('click', () => shareFile(it));
@@ -267,8 +314,9 @@
   function openPreview(it) {
     currentPreview = it;
     const meta = KIND_META[it.kind] || KIND_META.other;
+    const ext = extOf(it.name);
     $('#modalName').textContent = it.name;
-    $('#modalMeta').textContent = meta.label + ' · ' + fmtSize(it.size) + ' · ' + it.time;
+    $('#modalMeta').textContent = (ext ? ext.toUpperCase() : meta.label) + ' · ' + fmtSize(it.size) + ' · ' + it.time;
     const body = $('#modalBody');
     body.innerHTML = '<div class="mloading">加载中</div>';
     $('#modalDownload').onclick = () => downloadItem(it);
@@ -730,13 +778,10 @@
       state.limits.maxFileMb = h.max_file_mb || 2048;
       state.limits.maxTextKb = h.max_text_kb || 512;
       const mb = state.limits.maxFileMb;
-      $('#maxMb').textContent = mb >= 1024 ? (Math.round(mb / 1024 * 10) / 10) + 'GB' : mb + 'MB';
-      // 存储后端名由后端上报（OBS / MinIO 私有部署），避免前端写死
-      let label = h.storage_label || '已连接';
-      if (!h.storage_label) label = '已连接';
-      $('#cloudStatus').innerHTML = '<span class="dot"></span> ' + esc(label);
+      const maxMbEl = $('#maxMb');
+      if (maxMbEl) maxMbEl.textContent = mb >= 1024 ? (Math.round(mb / 1024 * 10) / 10) + 'GB' : mb + 'MB';
     } catch (e) {
-      $('#cloudStatus').innerHTML = '<span class="dot off"></span> 离线';
+      /* 后端不可用时保持默认上限，不打断页面 */
     }
     ensureMyCode();
   }
