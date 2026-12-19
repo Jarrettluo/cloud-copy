@@ -2,6 +2,28 @@
 
 拖拽文件 / 写一段文字 → 存入对象存储（本机 MinIO）→ 用六位取件码随时取回、预览、下载、分享。
 
+## 截图
+
+**桌面端**
+
+![桌面端](screenshots/desktop.png)
+
+**深色主题**
+
+![深色主题](screenshots/dark.png)
+
+**文件预览（PDF 内嵌查看器）**
+
+![文件预览](screenshots/preview-pdf.png)
+
+**分享柜子**
+
+![分享柜子](screenshots/share.png)
+
+**移动端**
+
+<img src="screenshots/mobile.png" alt="移动端" width="300"> <img src="screenshots/mobile-preview.png" alt="移动端预览" width="300">
+
 ## 特性（v2.3，2026-10-24）
 
 - **浅色主题默认**，右上角太阳/月亮图标一键切深色（记忆在本机，刷新保持）
