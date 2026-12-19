@@ -28,7 +28,7 @@
 /* 主题预置（防闪烁） */
 try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#0b0b0a');}}catch(e){}
 </script>
-<link rel="stylesheet" href="style.css?v=20261219d">
+<link rel="stylesheet" href="style.css?v=20261219f">
 </head>
 <body>
 <div class="wrap">
@@ -36,8 +36,8 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
   <header class="topbar">
     <div class="brand">
       <svg viewBox="0 0 48 48" aria-hidden="true">
-        <rect x="9" y="9" width="21" height="21" rx="5.5" fill="none" stroke="#0c9e77" stroke-width="3.2"/>
-        <rect x="18" y="18" width="21" height="21" rx="5.5" fill="var(--panel,#fff)" stroke="#b9770e" stroke-width="3.2"/>
+        <rect x="9" y="9" width="21" height="21" rx="5.5" fill="none" stroke="var(--accent)" stroke-width="2.8"/>
+        <rect x="18" y="18" width="21" height="21" rx="5.5" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="2.8"/>
       </svg>
       <div class="brand-name">云复制</div>
     </div>
@@ -51,21 +51,18 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
     <!-- 取件码 -->
     <section class="panel">
       <div class="sec-label" id="codeLabel">我的取件码</div>
-      <div class="code-display" id="codeDisplay" aria-live="polite">
-        <div class="cell loading">·</div><div class="cell loading">·</div><div class="cell loading">·</div>
-        <div class="cell loading">·</div><div class="cell loading">·</div><div class="cell loading">·</div>
-      </div>
+      <button class="code-display" id="copyCode" title="点击复制">
+        <span class="code-text" id="codeDisplay" aria-live="polite">······</span>
+        <span class="code-copy" aria-hidden="true"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span>
+      </button>
       <div class="code-actions">
-        <button class="btn" id="copyCode">复制</button>
-        <button class="btn ghost" id="shareLocker"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> 分享</button>
-        <button class="btn danger-ghost" id="regenCode">换码</button>
+        <button class="btn ghost sm" id="shareLocker"><svg class="li" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> 分享</button>
+        <button class="btn ghost sm" id="regenCode">换码</button>
       </div>
-      <p class="code-hint" id="codeHint">发给朋友，输入即可取件。</p>
 
       <div class="switch-zone">
-        <div class="sec-label" style="margin-bottom:2px">查看其他取件码</div>
         <div class="switch-row">
-          <input id="switchInput" maxlength="6" autocomplete="off" spellcheck="false" placeholder="6 位取件码" aria-label="输入取件码">
+          <input id="switchInput" maxlength="6" autocomplete="off" spellcheck="false" placeholder="输入其他取件码" aria-label="输入取件码">
           <button class="btn ghost" id="switchBtn">查看</button>
         </div>
         <div class="recent" id="recentCodes"></div>
@@ -84,7 +81,6 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
         </div>
         <div class="dz-title">拖拽文件到这里</div>
         <div class="dz-sub">点击选择 · 单个最大 <span id="maxMb">2GB</span></div>
-        <div class="dz-scope" id="dzScope">存入 ····</div>
         <input type="file" id="fileInput" multiple hidden>
       </div>
       <div class="upload-tray" id="uploadTray"></div>
@@ -92,7 +88,6 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
       <div class="text-compose">
         <div class="compose-head">
           <span>文字</span>
-          <span class="scope" id="textScope">····</span>
         </div>
         <input class="name-input" id="textName" maxlength="60" placeholder="文件名（可选）" aria-label="文件名">
         <textarea id="textInput" placeholder="粘贴或输入文字" aria-label="文字内容"></textarea>
@@ -160,13 +155,12 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
           <button class="btn" id="shareCopyBtn">复制</button>
           <button class="btn ghost" id="shareOpenBtn">打开</button>
         </div>
-        <p class="share-tip" id="shareTip"></p>
       </div>
     </div>
   </div>
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="app.js?v=20261219d"></script>
+<script src="app.js?v=20261219f"></script>
 </body>
 </html>

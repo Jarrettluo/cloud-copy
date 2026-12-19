@@ -158,30 +158,47 @@ button,input,textarea{font-family:inherit;color:inherit}
   margin-bottom:12px;
 }
 
-/* ---------- 取件码 ---------- */
-.code-display{display:flex;gap:6px;min-width:0;margin-bottom:14px}
-.cell{
-  flex:1 1 0;min-width:0;height:64px;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--mono);font-weight:600;font-size:26px;
+/* ---------- 取件码 ----------
+   一个号码，一行字。整块可点复制（这是这一屏唯一需要「带走」的东西）。
+   不用格子、不用渐变、不用发光 —— 让数字本身成为焦点。 */
+.code-display{
+  display:flex;align-items:center;gap:12px;
+  width:100%;min-width:0;
+  padding:0;
+  margin:0 0 6px;
+  background:transparent;border:none;
+  border-radius:0;
+  cursor:pointer;text-align:left;
+  -webkit-tap-highlight-color:transparent;
+  transition:opacity .15s;
+}
+.code-display:active{opacity:.7}
+.code-text{
+  flex:1;min-width:0;
+  font-family:var(--mono);font-weight:600;
+  font-size:32px;line-height:1.15;
+  letter-spacing:.16em;
   font-variant-numeric:tabular-nums;
   color:var(--ink);
-  background:var(--surface-2);
-  border:1px solid transparent;
-  border-radius:var(--r-ctl);
-  transition:background .18s,color .18s;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.cell.loading{color:var(--text-3)}
-.code-display.foreign .cell{background:var(--warn-soft);color:var(--warn)}
-/* 取件码是唯一需要「复制走」的东西 → 点击整块复制 */
-.code-display{cursor:pointer}
+.code-copy{
+  flex:none;display:flex;align-items:center;justify-content:center;
+  width:30px;height:30px;border-radius:var(--r-sm);
+  color:var(--text-3);
+  transition:background .15s,color .15s;
+}
+.code-copy .li{width:16px;height:16px}
+.code-display:hover .code-copy{background:var(--surface-2);color:var(--ink)}
+.code-display.foreign .code-text{color:var(--warn)}
+.code-text.flip{animation:codein .22s ease both}
+@keyframes codein{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 
-.code-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.code-actions > .btn{height:38px}
-.code-hint{font-size:12.5px;color:var(--text-3);line-height:1.6}
+.code-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:18px;margin-left:-8px}
+.code-actions > .btn{height:30px}
 
 /* 切换取件码 */
-.switch-zone{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.switch-zone{padding-top:16px;border-top:1px solid var(--line)}
 .switch-row{display:flex;gap:8px}
 .switch-row input{
   flex:1;min-width:0;
@@ -248,12 +265,6 @@ button,input,textarea{font-family:inherit;color:inherit}
 .dropzone .dz-icon svg{width:100%;height:100%}
 .dz-title{font-size:14px;font-weight:500;color:var(--ink)}
 .dz-sub{font-size:12.5px;color:var(--text-3);margin-top:4px}
-.dz-sub .u{color:var(--ink)}
-.dz-scope{
-  display:inline-block;margin-top:10px;
-  font-family:var(--mono);font-size:11px;color:var(--text-3);
-  letter-spacing:.06em;
-}
 body.dragging .dropzone{border-color:var(--accent);background:var(--accent-soft)}
 
 /* 上传队列 */
@@ -276,7 +287,6 @@ body.dragging .dropzone{border-color:var(--accent);background:var(--accent-soft)
 .text-compose{margin-top:18px}
 .compose-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
 .compose-head > span:first-child{font-size:12px;font-weight:500;color:var(--text-3)}
-.compose-head .scope{font-family:var(--mono);font-size:11px;color:var(--text-3);letter-spacing:.06em}
 .name-input{
   width:100%;height:36px;padding:0 12px;
   background:var(--surface-2);border:1px solid transparent;
@@ -468,7 +478,6 @@ textarea#textInput:focus{border-color:var(--line-strong)}
 }
 .share-input:focus{border-color:var(--line-strong)}
 .share-actions{display:flex;gap:8px;justify-content:flex-end}
-.share-tip{font-size:12px;color:var(--text-3);line-height:1.6}
 
 /* ---------- 移动端 ---------- */
 @media(max-width:640px){
@@ -476,10 +485,9 @@ textarea#textInput:focus{border-color:var(--line-strong)}
   .topbar{padding:14px 0 16px}
   .panel{padding:16px;border-radius:var(--r-card)}
   .panel + .panel{margin-top:12px}
-  .cell{height:58px;font-size:23px}
-  .code-display{gap:5px;margin-bottom:12px}
-  .code-actions .btn{flex:1;min-width:0;padding:0 10px}
-  .code-actions .btn.ghost,.code-actions .btn.danger-ghost{flex:0 0 auto}
+  .code-text{font-size:28px;letter-spacing:.13em}
+  .code-display{margin-bottom:4px}
+  .code-actions{margin-bottom:16px}
   .dropzone{padding:22px 14px}
   .dz-title{font-size:13.5px}
   .list-panel{margin-top:12px}
@@ -504,9 +512,8 @@ textarea#textInput:focus{border-color:var(--line-strong)}
 @media(max-width:360px){
   .wrap{padding:0 10px 32px}
   .panel{padding:14px 13px}
-  .code-display{gap:4px}
-  .cell{height:52px;font-size:20px}
-  .code-actions .btn{font-size:12.5px;padding:0 8px}
+  .code-text{font-size:25px;letter-spacing:.1em}
+  .code-copy{width:27px;height:27px}
   .frow{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}
   .ficon{width:32px;height:32px}
   .fname .nm{font-size:12.5px}

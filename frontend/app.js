@@ -150,20 +150,18 @@
   /* ---------- 取件码展示 ---------- */
   function renderCode(code, foreign) {
     const box = $('#codeDisplay');
-    box.classList.toggle('foreign', !!foreign);
-    box.innerHTML = '';
-    const chars = (code || '······').padEnd(6, '·').slice(0, 6).split('');
-    chars.forEach((ch, i) => {
-      const cell = document.createElement('div');
-      cell.className = 'cell flip';
-      cell.style.animationDelay = (i * 45) + 'ms';
-      cell.textContent = ch;
-      box.appendChild(cell);
-    });
+    const wrap = $('#copyCode');
+    const text = (code || '······').padEnd(6, '·').slice(0, 6);
+    // 只在内容真的变化时重建，避免每次刷新都闪
+    if (box.textContent !== text) {
+      box.textContent = text;
+      box.classList.remove('flip');
+      void box.offsetWidth;
+      box.classList.add('flip');
+    }
+    wrap.classList.toggle('foreign', !!foreign);
+    wrap.setAttribute('aria-label', (foreign ? '正在查看的取件码 ' : '我的取件码 ') + text + '，点击复制');
     $('#codeLabel').textContent = foreign ? '正在查看的取件码' : '我的取件码';
-    const scope = code ? code : '······';
-    $('#dzScope').textContent = '存入 ' + scope;
-    $('#textScope').textContent = scope;
   }
 
   function renderRecent() {
@@ -396,12 +394,11 @@
 
   /* ---------- 分享弹窗 ---------- */
   let shareContext = null;
-  function openShare(title, sub, link, tip) {
+  function openShare(title, sub, link) {
     shareContext = link;
     $('#shareTitle').textContent = title;
     $('#shareSub').textContent = sub;
     $('#shareInput').value = link;
-    $('#shareTip').textContent = tip;
     $('#shareModal').hidden = false;
     $('#shareModal').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -423,16 +420,14 @@
     openShare(
       '分享柜子',
       code + ' · ' + state.items.length + ' 个文件',
-      lockerLink(code),
-      '打开直达该柜子。'
+      lockerLink(code)
     );
   }
   function shareFile(it) {
     openShare(
       '分享文件',
       it.name + ' · ' + fmtSize(it.size),
-      fileLink(it),
-      '打开即下载。'
+      fileLink(it)
     );
   }
 
