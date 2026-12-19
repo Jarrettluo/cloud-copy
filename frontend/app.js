@@ -105,7 +105,7 @@
     if (dark) document.documentElement.setAttribute('data-theme', 'dark');
     else document.documentElement.removeAttribute('data-theme');
     const m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', dark ? '#0a0e14' : '#f2f5f8');
+    if (m) m.setAttribute('content', dark ? '#0b0b0a' : '#fbfbfa');
     const btn = $('#themeToggle');
     if (btn) btn.innerHTML = dark ? ICONS.sun : ICONS.moon;
     if (persist) lsSet(LS_THEME, t);
