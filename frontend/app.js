@@ -636,8 +636,23 @@
 
   function updateCount() {
     const ta = $('#textInput');
+    const el = $('#textCount');
+    const len = ta.value.length;
     const bytes = new TextEncoder().encode(ta.value).length;
-    $('#textCount').textContent = ta.value.length + ' 字 · ' + fmtSize(bytes);
+    const limit = state.limits.maxTextKb * 1024;
+
+    // 空输入时整块不显示（0 字 · 0 B 是零状态噪音）
+    if (!len) {
+      el.textContent = '';
+      el.classList.remove('warn');
+    } else if (bytes >= limit * 0.9) {
+      // 只在接近上限时才提示，此时字节数才有意义
+      el.textContent = len + ' 字 · 接近上限';
+      el.classList.add('warn');
+    } else {
+      el.textContent = len + ' 字';
+      el.classList.remove('warn');
+    }
     $('#saveText').disabled = !ta.value.trim();
   }
 

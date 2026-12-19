@@ -28,7 +28,7 @@
 /* 主题预置（防闪烁） */
 try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content','#0b0b0a');}}catch(e){}
 </script>
-<link rel="stylesheet" href="style.css?v=20261219f">
+<link rel="stylesheet" href="style.css?v=20261219g">
 </head>
 <body>
 <div class="wrap">
@@ -92,7 +92,7 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
         <input class="name-input" id="textName" maxlength="60" placeholder="文件名（可选）" aria-label="文件名">
         <textarea id="textInput" placeholder="粘贴或输入文字" aria-label="文字内容"></textarea>
         <div class="compose-foot">
-          <span class="cnt" id="textCount">0 字</span>
+          <span class="cnt" id="textCount"></span>
           <button class="btn" id="saveText" disabled>存入</button>
         </div>
       </div>
@@ -161,6 +161,6 @@ try{var t=localStorage.getItem('cc_theme');if(t==='dark'){document.documentEleme
 </div>
 
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="app.js?v=20261219f"></script>
+<script src="app.js?v=20261219g"></script>
 </body>
 </html>

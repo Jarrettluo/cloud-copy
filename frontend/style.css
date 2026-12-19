@@ -309,6 +309,8 @@ textarea#textInput::placeholder{font-family:var(--sans);font-size:13px;color:var
 textarea#textInput:focus{border-color:var(--line-strong)}
 .compose-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .compose-foot .cnt{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.compose-foot .cnt.warn{color:var(--warn)}
+.compose-foot .cnt:empty{display:none}
 
 /* ---------- 文件列表 ---------- */
 .list-panel{margin-top:16px}
