@@ -135,13 +135,12 @@ button,input,textarea{font-family:inherit;color:inherit}
 .top-icon .li{width:17px;height:17px}
 .top-link .li{width:15px;height:15px}
 
-/* ---------- 布局 ---------- */
-.grid-top{
-  display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);
-  gap:16px;align-items:start;
-}
-@media(max-width:900px){.grid-top{grid-template-columns:minmax(0,1fr);gap:12px}}
+/* ---------- 布局 ----------
+   始终单栏居中（工具型应用的形态：一屏一件事，从上到下走完）。
+   桌面端只把「取件码」压成一条横向信息条，避免窄栏留出大片空白。 */
+.grid-top{display:flex;flex-direction:column;gap:14px}
 
+/* 卡片：所有面板共用的容器样式（改布局时务必保留这一段） */
 .panel{
   background:var(--surface);
   border:1px solid var(--line);
@@ -149,14 +148,7 @@ button,input,textarea{font-family:inherit;color:inherit}
   padding:20px;
   min-width:0;
 }
-.panel + .panel{margin-top:16px}
-.grid-top .panel + .panel{margin-top:0}
-
-/* 分组标题：不用大写/字距，靠字重区分 */
-.sec-label{
-  font-size:12px;font-weight:500;color:var(--text-3);
-  margin-bottom:12px;
-}
+.panel + .panel{margin-top:0}
 
 /* ---------- 取件码 ----------
    一个号码，一行字。整块可点复制（这是这一屏唯一需要「带走」的东西）。
@@ -307,13 +299,16 @@ textarea#textInput{
 }
 textarea#textInput::placeholder{font-family:var(--sans);font-size:13px;color:var(--text-3)}
 textarea#textInput:focus{border-color:var(--line-strong)}
-.compose-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.compose-foot{display:flex;align-items:center;gap:10px;margin-top:10px}
+.compose-foot .cnt{margin-right:auto}
+.compose-foot .btn{margin-left:auto;flex:none}
 .compose-foot .cnt{font-family:var(--mono);font-size:11px;color:var(--text-3)}
 .compose-foot .cnt.warn{color:var(--warn)}
 .compose-foot .cnt:empty{display:none}
 
 /* ---------- 文件列表 ---------- */
 .list-panel{margin-top:16px}
+.grid-top .list-panel{margin-top:0}
 .list-head{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 .list-head h2{font-size:15px;font-weight:600;letter-spacing:-.01em}
 .list-head .count{font-family:var(--mono);font-size:11.5px;color:var(--text-3)}
@@ -404,6 +399,84 @@ textarea#textInput:focus{border-color:var(--line-strong)}
 .empty.show{display:block}
 .empty .big{display:block;margin-bottom:10px;color:var(--line-strong)}
 .empty .big .li{width:28px;height:28px;vertical-align:0}
+
+/* ---------- 桌面端细节 ---------- */
+@media(min-width:901px){
+  /* 1240 上限：1440 屏上不再留下 360px 空白 */
+  .wrap{max-width:1240px}
+  .topbar{padding:22px 0 26px}
+  /* 主操作区更大更从容 */
+  .dropzone{padding:40px 24px}
+  .dropzone .dz-icon{width:34px;height:34px;margin-bottom:12px}
+  .dz-title{font-size:15px}
+  /* 右侧栏内的取件码略小，避免在 336px 内过于压迫 */
+  .code-text{font-size:30px;letter-spacing:.14em}
+  textarea#textInput{min-height:152px}
+  /* 文件行在宽屏上给文件名更多空间 */
+  .frow{grid-template-columns:40px minmax(0,1fr) auto;padding:11px 6px}
+  .ficon{width:40px;height:40px;border-radius:10px}
+  .ficon .li{width:19px;height:19px}
+  .fname .nm{font-size:14px}
+  .fmeta{font-size:11.5px}
+}
+@media(min-width:1400px){
+  .wrap{max-width:1320px}
+}
+
+/* ---------- 桌面端 ---------- */
+@media(min-width:901px){
+  .wrap{max-width:1040px}
+  .topbar{padding:24px 0 28px}
+
+  /* 「存入」拆成并排两栏：拖拽文件 与 写文字 是两条并列入口，
+     横向排开正好用掉桌面宽度，也免去纵向滚动 */
+  .panel-upload{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:
+      "label label"
+      "drop  text"
+      "tray  tray";
+    column-gap:22px;
+    align-items:stretch;
+  }
+  .panel-upload > .sec-label{grid-area:label}
+  .panel-upload > .dropzone{
+    grid-area:drop;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px 20px;
+  }
+  .panel-upload > .upload-tray{grid-area:tray}
+  .panel-upload > .text-compose{grid-area:text;margin-top:0;display:flex;flex-direction:column}
+  .panel-upload > .text-compose textarea#textInput{flex:1;min-height:120px}
+  .panel-upload > .text-compose .compose-foot{margin-top:auto;padding-top:10px}
+
+  /* 取件码面板压成横向信息条：左号码 / 右操作 */
+  .panel-code{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    grid-template-areas:
+      "label   label"
+      "code    actions"
+      "switch  switch";
+    align-items:center;
+    column-gap:24px;
+    padding:18px 20px;
+  }
+  .panel-code > .sec-label{grid-area:label;margin-bottom:6px}
+  .panel-code > .code-display{grid-area:code;margin:0;padding:0;border:none;width:auto}
+  .panel-code > .code-actions{grid-area:actions;margin:0}
+  .panel-code > .switch-zone{grid-area:switch;margin-top:14px;padding-top:14px}
+  .panel-code .switch-row{max-width:320px}
+  .code-text{font-size:30px;letter-spacing:.15em}
+
+  .dz-title{font-size:14.5px}
+
+  /* 文件行给文件名更多空间 */
+  .frow{grid-template-columns:38px minmax(0,1fr) auto;padding:11px 6px}
+  .ficon{width:38px;height:38px}
+  .fname .nm{font-size:13.5px}
+}
 
 /* ---------- 弹窗 ---------- */
 .modal{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
